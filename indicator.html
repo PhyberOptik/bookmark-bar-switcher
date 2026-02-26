@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Active Bar</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="icon16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon32.png">
+    <style>
+        :root {
+            --bg: #1a1b1e;
+            --card: #25262b;
+            --text: #e1e2e5;
+            --dim: #909296;
+            --border: #373a40;
+        }
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8f9fa;
+                --card: #ffffff;
+                --text: #212529;
+                --dim: #868e96;
+                --border: #dee2e6;
+            }
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+        }
+        .card {
+            text-align: center;
+            padding: 40px 50px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .icon { margin-bottom: 16px; }
+        .icon svg { width: 40px; height: 40px; }
+        h1 { font-size: 20px; margin-bottom: 8px; }
+        p { color: var(--dim); font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon" id="iconContainer"></div>
+        <h1 id="barName">Active Bar</h1>
+        <p>This bookmark indicates your active bookmark bar.</p>
+    </div>
+    <!-- MV3 CSP requires external scripts -->
+    <script src="indicator.js"></script>
+</body>
+</html>

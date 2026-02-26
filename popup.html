@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Bookmark Bar Switcher</title>
+  <style>
+    :root {
+      --bg-primary: #1a1b1e;
+      --bg-secondary: #25262b;
+      --bg-hover: #2c2d33;
+      --bg-card: #2c2e33;
+      --text-primary: #e1e2e5;
+      --text-secondary: #909296;
+      --text-muted: #6b6e74;
+      --border: #373a40;
+      --accent: #4285f4;
+      --warning: #f59f00;
+      --danger: #ff6b6b;
+      --danger-bg: rgba(255, 107, 107, 0.1);
+      --success: #51cf66;
+      --success-bg: rgba(81, 207, 102, 0.1);
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg-primary: #f8f9fa;
+        --bg-secondary: #ffffff;
+        --bg-hover: #f1f3f5;
+        --bg-card: #ffffff;
+        --text-primary: #212529;
+        --text-secondary: #868e96;
+        --text-muted: #adb5bd;
+        --border: #dee2e6;
+        --warning: #e67700;
+        --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      }
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 400px;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      border-radius: 12px;
+    }
+
+    /* ─── Header ─── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-icon {
+      width: 22px; height: 22px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+    .help-btn {
+      background: none; border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 5px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+    .help-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+    }
+    .restore-icon {
+      background: none; border: none;
+      color: var(--warning);
+      cursor: pointer;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: all 0.15s;
+      line-height: 1;
+    }
+    .restore-icon:hover {
+      background: rgba(245, 159, 0, 0.12);
+      transform: scale(1.1);
+    }
+
+    /* ─── Bar List ─── */
+    .bar-list {
+      list-style: none;
+      padding: 8px 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .bar-list::-webkit-scrollbar { width: 4px; }
+    .bar-list::-webkit-scrollbar-track { background: transparent; }
+    .bar-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .bar-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+      position: relative;
+    }
+    .bar-item:hover {
+      background: var(--bg-hover);
+    }
+    .bar-item.active {
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+    .bar-item .color-bar {
+      position: absolute;
+      left: 0; top: 6px; bottom: 6px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .bar-item.active .color-bar {
+      opacity: 1;
+    }
+
+    .bar-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .color-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .bar-name-text {
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bar-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .active-indicator {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .bar-actions {
+      display: flex;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .bar-item:hover .bar-actions,
+    .bar-item.active .bar-actions {
+      opacity: 1;
+    }
+    .action-btn {
+      background: none; border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 15px;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+    }
+    .action-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .action-btn.danger:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* ─── Loading Spinner ─── */
+    .spinner {
+      display: none;
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ─── Create Section ─── */
+    .create-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      margin: 0 10px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .create-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(66, 133, 244, 0.05);
+    }
+
+    .create-form {
+      display: none;
+      padding: 12px;
+      margin: 0 8px;
+      background: var(--bg-secondary);
+      border: none;
+      border-radius: var(--radius);
+    }
+    .create-form.open {
+      display: block;
+    }
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .form-input {
+      flex: 1;
+      padding: 8px 12px;
+      background: var(--bg-primary);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* ─── Color Palette ─── */
+    .color-palette {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .color-swatch {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .color-swatch:hover {
+      transform: scale(1.15);
+    }
+    .color-swatch.selected {
+      border-color: var(--text-primary);
+      box-shadow: 0 0 0 2px var(--bg-primary);
+    }
+    .color-swatch.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    /* ─── Buttons ─── */
+    .btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary {
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+    }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .form-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .form-check input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed;
+      bottom: 12px;
+      left: 12px; right: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+      transform: translateY(100px);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 100;
+    }
+    .toast.show {
+      transform: translateY(0);
+    }
+    .toast.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(81, 207, 102, 0.2);
+    }
+    .toast.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(255, 107, 107, 0.2);
+    }
+
+    /* ─── Confirm Dialog ─── */
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .confirm-overlay.open {
+      display: flex;
+    }
+    .confirm-box {
+      background: var(--bg-secondary);
+      border: none;
+      border-radius: 14px;
+      padding: 20px;
+      max-width: 280px;
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .confirm-box h3 {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .confirm-box p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* ─── Manage View ─── */
+    .manage-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+
+      gap: 10px;
+    }
+    .manage-header h2 {
+      font-size: 15px;
+      font-weight: 600;
+      flex: 1;
+    }
+    .back-btn {
+      background: none; border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 20px;
+      padding: 2px;
+    }
+    .bookmark-list {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .bookmark-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      transition: background 0.1s;
+    }
+    .bookmark-item:hover {
+      background: var(--bg-hover);
+    }
+    .bookmark-item input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+    .bookmark-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .bookmark-title {
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+
+    /* ─── SVG Icons ─── */
+    .icon-svg {
+      width: 16px; height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ─── Settings ─── */
+    .settings-section {
+      border-top: 1px solid var(--border);
+    }
+
+    /* ─── Settings Toggle ─── */
+    .settings-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toggle {
+      position: relative;
+      width: 32px; height: 18px;
+      cursor: pointer;
+    }
+    .toggle input {
+      opacity: 0; width: 0; height: 0;
+    }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 9px;
+      transition: background 0.2s;
+    }
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 14px; height: 14px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle input:checked + .toggle-track {
+      background: var(--accent);
+    }
+    .toggle input:checked + .toggle-track::after {
+      transform: translateX(14px);
+    }
+
+    /* ─── Restore View ─── */
+    .restore-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .restore-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+      flex: 1;
+    }
+    .restore-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .restore-actions .btn {
+      font-size: 10px;
+      padding: 5px 10px;
+    }
+    .backup-list {
+      padding: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .backup-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .backup-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .backup-time {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .backup-age {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .backup-bars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .backup-bar-tag {
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-weight: 600;
+    }
+    .backup-bar-tag::before {
+      content: '↻ ';
+      font-weight: 700;
+    }
+    .backup-bar-tag:hover {
+      filter: brightness(1.3);
+      transform: scale(1.04);
+    }
+    .backup-restore-all {
+      width: 100%;
+      font-size: 12px;
+      padding: 8px;
+      background: rgba(66, 133, 244, 0.12);
+      border: none;
+      border-radius: 8px;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .backup-restore-all:hover {
+      background: rgba(66, 133, 244, 0.25);
+    }
+    .no-backups {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+    }
+
+    /* ─── Golden Snapshot ─── */
+    .golden-card {
+      background: linear-gradient(135deg, rgba(251, 188, 4, 0.08), rgba(245, 159, 0, 0.04));
+      border: 1px solid rgba(251, 188, 4, 0.2);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin: 8px 8px 4px;
+    }
+    .golden-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .golden-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warning);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .golden-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .golden-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .golden-actions .btn {
+      flex: 1;
+      font-size: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .btn-golden {
+      background: rgba(251, 188, 4, 0.15);
+      color: var(--warning);
+      border: 1px solid rgba(251, 188, 4, 0.25);
+    }
+    .btn-golden:hover {
+      background: rgba(251, 188, 4, 0.25);
+    }
+    .golden-interval {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .golden-interval select {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 6px;
+      font-size: 10px;
+      cursor: pointer;
+      outline: none;
+    }
+    .golden-interval select:focus {
+      border-color: var(--warning);
+    }
+  </style>
+</head>
+<body>
+  <!-- ─── Main View ─── -->
+  <div id="mainView">
+    <div class="header">
+      <div class="header-left">
+        <svg id="headerIcon" class="header-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+        <h1>Bookmark Bars</h1>
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button id="restoreBtn" class="restore-icon" title="Backup & Restore">⟲</button>
+        <button id="helpBtn" class="help-btn" title="Help & Shortcuts">?</button>
+      </div>
+    </div>
+
+    <ul class="bar-list" id="barList"></ul>
+
+    <div id="createToggle" class="create-toggle">
+      <span>＋</span> New Bar
+    </div>
+
+    <div id="createForm" class="create-form">
+      <div class="form-row">
+        <input type="text" id="newBarName" class="form-input" placeholder="Bar name..." maxlength="24">
+      </div>
+      <div class="form-row">
+        <div class="color-palette" id="colorPalette"></div>
+      </div>
+      <label class="form-check">
+        <input type="checkbox" id="copyCurrentCheckbox"> Copy current bookmarks
+      </label>
+      <div class="form-row" style="justify-content: flex-end; margin-bottom: 0;">
+        <button id="cancelBtn" class="btn btn-secondary">Cancel</button>
+        <button id="createBtn" class="btn btn-primary">Create</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-bar">
+        <div class="toggle-wrap">
+          <label class="toggle">
+            <input type="checkbox" id="openInNewTabToggle">
+            <span class="toggle-track"></span>
+          </label>
+          <span>Open bookmarks in new tab</span>
+        </div>
+      </div>
+      <div class="settings-bar">
+        <div class="toggle-wrap">
+          <label class="toggle">
+            <input type="checkbox" id="customIconsToggle">
+            <span class="toggle-track"></span>
+          </label>
+          <span>Use custom bookmark icons</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Manage View ─── -->
+  <div id="manageView" style="display: none;">
+    <div class="manage-header">
+      <button id="backBtn" class="back-btn">←</button>
+      <h2>Manage Bookmarks</h2>
+      <button id="deleteSelectedBtn" class="btn btn-danger" style="font-size:11px; padding:6px 10px;">Delete Selected</button>
+    </div>
+    <div id="bookmarkList" class="bookmark-list"></div>
+  </div>
+
+  <!-- ─── Restore View ─── -->
+  <div id="restoreView" style="display: none;">
+    <div class="restore-header">
+      <button id="restoreBackBtn" class="back-btn">←</button>
+      <h2>Backup & Restore</h2>
+      <div class="restore-actions">
+        <button id="exportBtn" class="btn btn-secondary">Export</button>
+        <button id="importBtn" class="btn btn-secondary">Import</button>
+      </div>
+    </div>
+    <div id="goldenSection"></div>
+    <div id="backupList" class="backup-list"></div>
+    <input type="file" id="importFile" accept=".json" style="display:none;">
+  </div>
+
+  <!-- ─── Toast ─── -->
+  <div id="toast" class="toast"></div>
+
+  <!-- ─── Confirm Dialog ─── -->
+  <div id="confirmOverlay" class="confirm-overlay">
+    <div class="confirm-box">
+      <h3 id="confirmTitle">Confirm</h3>
+      <p id="confirmMessage"></p>
+      <div class="confirm-actions">
+        <button id="confirmCancel" class="btn btn-secondary">Cancel</button>
+        <button id="confirmOk" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="bookmark_manager.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

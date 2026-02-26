@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Bookmark Bar Switcher",
+  "version": "2.0.0",
+  "description": "Switch between different bookmark bars with visual indicators, context menus, and keyboard shortcuts.",
+  "permissions": [
+    "bookmarks",
+    "storage",
+    "contextMenus",
+    "webNavigation"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Switch Bookmark Bar",
+    "default_icon": {
+      "16": "icon16.png",
+      "28": "icon28.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "28": "icon28.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "switch_1": {
+      "suggested_key": {
+        "default": "Alt+Shift+1",
+        "mac": "Alt+Shift+1"
+      },
+      "description": "Switch to Default bar"
+    },
+    "switch_2": {
+      "suggested_key": {
+        "default": "Alt+Shift+2",
+        "mac": "Alt+Shift+2"
+      },
+      "description": "Switch to 2nd bar"
+    },
+    "switch_3": {
+      "suggested_key": {
+        "default": "Alt+Shift+3",
+        "mac": "Alt+Shift+3"
+      },
+      "description": "Switch to 3rd bar"
+    }
+  },
+  "web_accessible_resources": [{
+    "resources": ["indicator.html", "favicon.svg", "bookmark_indicator.png"],
+    "matches": ["<all_urls>"]
+  }]
+}

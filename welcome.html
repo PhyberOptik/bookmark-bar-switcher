@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome — Bookmark Bar Switcher</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="icon16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icon32.png">
+    <style>
+        :root {
+            --bg: #0f1114;
+            --card: #1a1b1e;
+            --border: #2c2e33;
+            --text: #e1e2e5;
+            --text-dim: #909296;
+            --accent: #4285f4;
+        }
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f1f3f5;
+                --card: #ffffff;
+                --border: #dee2e6;
+                --text: #212529;
+                --text-dim: #868e96;
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 640px;
+            width: 100%;
+        }
+        .hero {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+        .hero img {
+            width: 56px; height: 56px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+        .hero h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+        .hero p {
+            color: var(--text-dim);
+            font-size: 15px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card h2 .emoji {
+            font-size: 20px;
+        }
+        .card p, .card li {
+            font-size: 14px;
+            color: var(--text-dim);
+        }
+        .card ul {
+            padding-left: 20px;
+            margin-top: 8px;
+        }
+        .card li {
+            margin-bottom: 6px;
+        }
+
+        .badge-demo {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .badge-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .badge-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+        }
+
+        kbd {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .tip {
+            background: rgba(66, 133, 244, 0.08);
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            color: var(--text-dim);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <img src="icon.png" alt="Bookmark Bar Switcher">
+            <h1>Bookmark Bar Switcher</h1>
+            <p>Organize your browser with multiple bookmark bars.</p>
+        </div>
+
+        <div class="card">
+            <h2><span class="emoji">🎨</span> Know Your Mode</h2>
+            <p>The extension icon in your toolbar changes color to match the active bar. You'll always know which context you're in at a glance.</p>
+            <div class="badge-demo">
+                <div class="badge-item">
+                    <div class="badge-dot" style="background:#4285f4"></div>
+                    Work
+                </div>
+                <div class="badge-item">
+                    <div class="badge-dot" style="background:#34a853"></div>
+                    Personal
+                </div>
+                <div class="badge-item">
+                    <div class="badge-dot" style="background:#ea4335"></div>
+                    Research
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><span class="emoji">⌨️</span> Keyboard Shortcuts</h2>
+            <p>Switch bars instantly without opening the popup:</p>
+            <ul>
+                <li><kbd>Alt + Shift + 1</kbd> — Switch to <strong>Default</strong> bar</li>
+                <li><kbd>Alt + Shift + 2</kbd> — Switch to your <strong>2nd</strong> bar</li>
+                <li><kbd>Alt + Shift + 3</kbd> — Switch to your <strong>3rd</strong> bar</li>
+            </ul>
+            <div class="tip">
+                Shortcuts don't work on Chrome internal pages (like <kbd>chrome://settings</kbd> or the New Tab page). Use them on any regular website.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><span class="emoji">🖱️</span> Quick Switch</h2>
+            <p>Right-click the extension icon for a quick context menu to switch between bars — no popup needed.</p>
+        </div>
+
+        <div class="card">
+            <h2><span class="emoji">💾</span> Backup &amp; Restore</h2>
+            <p>Your bookmarks are automatically backed up before every switch or delete — with built-in corruption protection.</p>
+            <ul>
+                <li>Click the <strong>⟲</strong> icon in the popup header to open Backup &amp; Restore</li>
+                <li>Up to <strong>10 rolling backups</strong> are kept automatically</li>
+                <li><strong>Corruption guard:</strong> if bookmark counts drop by more than 50%, the backup is skipped to protect your data</li>
+                <li><strong>24-hour retention:</strong> at least one backup older than 24 hours is always preserved</li>
+                <li>Each backup shows <strong>colored tags</strong> for every bar — click a tag to restore just that bar</li>
+                <li>Use <strong>Restore All Bars</strong> to do a full restore from any backup</li>
+                <li><strong>Export</strong> saves all backups to a JSON file you can keep safe</li>
+                <li><strong>Import</strong> loads a previously exported JSON file back in</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2><span class="emoji">🛡️</span> Golden Snapshot</h2>
+            <p>Your ultimate safety net — a frozen, high-confidence backup that's harder to overwrite than rolling backups.</p>
+            <ul>
+                <li><strong>Auto-refreshes</strong> on a configurable schedule (Daily, Weekly, or Monthly)</li>
+                <li><strong>Count-stability gate:</strong> won't auto-update if bookmark counts have dropped — protecting good snapshots from corruption</li>
+                <li><strong>Update Now</strong> — manually capture a new golden snapshot anytime</li>
+                <li><strong>Restore Golden</strong> — emergency full restore from the golden snapshot</li>
+                <li>Find it in the <strong>⟲ Backup &amp; Restore</strong> view, above the rolling backups</li>
+            </ul>
+            <div class="tip">
+                After a major bookmark reorganization, click <strong>Update Now</strong> to capture your new layout as the golden snapshot.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><span class="emoji">✏️</span> Getting Started</h2>
+            <p>Click the extension icon to:</p>
+            <ul>
+                <li><strong>Create</strong> new bars (e.g., "Work", "Personal")</li>
+                <li><strong>Switch</strong> between bars by clicking the name</li>
+                <li><strong>Copy</strong> your current bookmarks when creating a new bar</li>
+                <li><strong>Rename</strong> or <strong>color-code</strong> bars with the edit button</li>
+                <li><strong>Manage</strong> individual bookmarks with the gear icon</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            Enjoy your cleaner browser workflow ✨
+        </div>
+    </div>
+</body>
+</html>
